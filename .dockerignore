@@ -1,0 +1,35 @@
+# Environment secrets
+.env
+.env.*
+
+# Local dependencies and build artifacts
+node_modules/
+.next/
+.turbo/
+
+# Local backups
+backups/
+
+# Metadata and third-party platform folders
+.git/
+.vercel/
+.railway/
+.railwayignore
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*.tmp
+
+# Logs and coverage
+*.log
+npm-debug.log*
+coverage/
+.nyc_output/
+
+# Ensure required assets are NOT excluded
+!prisma/schema.prisma
+!prisma/dev.db
+!private_uploads/

@@ -1,0 +1,10 @@
+.git
+.vercel
+node_modules
+.next
+.env*
+backups/
+migration/
+private_uploads/
+prisma/*.db
+prisma/*.db-*

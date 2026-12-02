@@ -1,0 +1,372 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
+}
+
+// User model:
+// Public registration creates STUDENT accounts only.
+// WARDEN and TECHNICIAN are provisioned via administrative seeding/invitation.
+// Roles: "STUDENT", "WARDEN", "TECHNICIAN", "ADMIN"
+model User {
+  id                      String    @id @default(cuid())
+  email                   String    @unique
+  passwordHash            String
+  fullName                String
+  role                    String    @default("STUDENT") // "STUDENT" | "WARDEN" | "TECHNICIAN" | "ADMIN"
+  isEmailVerified         Boolean   @default(false)
+  verificationToken       String?
+  verificationTokenExpiry DateTime?
+  resetPasswordToken      String?
+  resetPasswordExpiry     DateTime?
+  mustChangePassword      Boolean   @default(false)
+
+  // Notification Preferences
+  emailNotifications      Boolean   @default(true)
+  inAppNotifications      Boolean   @default(true)
+
+  createdAt               DateTime  @default(now())
+  updatedAt               DateTime  @updatedAt
+
+  // Profiles
+  studentProfile          StudentProfile?
+  technicianProfile       TechnicianProfile?
+  wardenAssignments       WardenHostelAssignment[]
+
+  // Associations
+  complaints              Complaint[]             @relation("StudentComplaints")
+  assignedWardenComplaints Complaint[]            @relation("WardenComplaints")
+  assignedTechnicianComplaints Complaint[]        @relation("TechnicianComplaints")
+  assignedWorkOrders      WorkOrder[]             @relation("TechnicianWorkOrders")
+  issuedWorkOrders        WorkOrder[]             @relation("WardenWorkOrders")
+  attachments             Attachment[]
+  statusHistories         StatusHistory[]
+  etaHistories            ETAHistory[]
+  comments                Comment[]
+  notifications           Notification[]
+  feedbacks               Feedback[]              @relation("StudentFeedbacks")
+  authorityFeedbackResponses Feedback[]          @relation("AuthorityFeedbackResponses")
+  rostersCreated          ManagementRoster[]      @relation("RosterCreatedBy")
+  rostersUpdated          ManagementRoster[]      @relation("RosterUpdatedBy")
+  auditLogs               AuditLog[]
+  authoredAnnouncements   Announcement[]          @relation("AuthorAnnouncements")
+}
+
+model StudentProfile {
+  id           String      @id @default(cuid())
+  userId       String      @unique
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rollNumber   String      @unique
+  hostelType   String      // "BOYS" | "GIRLS"
+  hostelId     String
+  hostel       Hostel      @relation(fields: [hostelId], references: [id])
+  floorNumber  String      // e.g. "Ground", "1", "2", "3"
+  roomNumber   String      // e.g. "G-012", "A-204"
+  mobileNumber String?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model Hostel {
+  id           String          @id @default(cuid())
+  name         String          @unique // e.g. "Aryabhata Block", "Sarojini Naidu Hall"
+  code         String          @unique // e.g. "HOSTEL-A", "HOSTEL-B"
+  type         String          // "BOYS" | "GIRLS"
+  totalFloors  Int             @default(4)
+  description  String?
+  isActive     Boolean         @default(true)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  rooms        HostelRoom[]
+  students     StudentProfile[]
+  wardens      WardenHostelAssignment[]
+  complaints   Complaint[]
+  announcements Announcement[]
+  feedbacks    Feedback[]
+  rosters      ManagementRoster[]
+}
+
+model HostelRoom {
+  id          String   @id @default(cuid())
+  hostelId    String
+  hostel      Hostel   @relation(fields: [hostelId], references: [id], onDelete: Cascade)
+  floorNumber String   // "Ground", "1", "2", etc.
+  roomNumber  String   // "G-012", "A-204"
+  capacity    Int      @default(2)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([hostelId, roomNumber])
+}
+
+model WardenHostelAssignment {
+  id         String   @id @default(cuid())
+  wardenId   String
+  warden     User     @relation(fields: [wardenId], references: [id], onDelete: Cascade)
+  hostelId   String
+  hostel     Hostel   @relation(fields: [hostelId], references: [id], onDelete: Cascade)
+  assignedAt DateTime @default(now())
+  isActive   Boolean  @default(true)
+
+  @@unique([wardenId, hostelId])
+}
+
+model TechnicianProfile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  specialization String   // "ELECTRICITY" | "PLUMBING" | "INTERNET" | "ROOM_FACILITIES" | "GENERAL"
+  phone          String?
+  isAvailable    Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model Complaint {
+  id                     String            @id @default(cuid())
+  complaintNumber        String            @unique // e.g. "HC-2026-0001"
+  studentId              String
+  student                User              @relation("StudentComplaints", fields: [studentId], references: [id], onDelete: Cascade)
+  
+  title                  String
+  description            String
+  category               String            // "ELECTRICITY" | "PLUMBING" | "INTERNET" | "ROOM_FACILITIES"
+  urgency                String            @default("NORMAL") // "LOW" | "NORMAL" | "HIGH" | "URGENT"
+  status                 String            @default("SUBMITTED") // "SUBMITTED" | "ASSIGNED" | "IN_PROGRESS" | "RESOLVED" | "CLOSED" | "REOPENED"
+  isDraft                Boolean           @default(false)
+  idempotencyKey         String?           @unique
+
+  // Location snapshots (preserved even if student moves)
+  locationType           String            @default("ROOM") // "ROOM" | "SHARED"
+  hostelId               String
+  hostel                 Hostel            @relation(fields: [hostelId], references: [id])
+  hostelNameSnapshot     String
+  floorSnapshot          String
+  roomSnapshot           String?
+  sharedAreaDetails      String?           // e.g. "2nd Floor West Wing Washroom"
+
+  // Maintenance schedule & timelines
+  preferredVisitTime     DateTime?
+  expectedResolutionDate DateTime?
+  
+  // Technician ETA revision request
+  requestedETA           DateTime?
+  requestedETAReason     String?
+
+  // Operational workflow markers
+  reopenCount            Int               @default(0)
+  currentCycle           Int               @default(1)
+  reopenReason           String?
+  resolutionSummary      String?
+  isBlocked              Boolean           @default(false)
+  blockerReason          String?
+  
+  // Assignment references (prepared for full Part 2 workflow)
+  assignedWardenId       String?
+  assignedWarden         User?             @relation("WardenComplaints", fields: [assignedWardenId], references: [id])
+  assignedTechnicianId   String?
+  assignedTechnician     User?             @relation("TechnicianComplaints", fields: [assignedTechnicianId], references: [id])
+
+  // Lifecycle markers
+  isAwaitingVerification Boolean           @default(false)
+  isOverdue              Boolean           @default(false)
+  lastOverdueNotificationAt DateTime?
+  resolvedAt             DateTime?
+  closedAt               DateTime?
+  reopenedAt             DateTime?
+
+  createdAt              DateTime          @default(now())
+  updatedAt              DateTime          @updatedAt
+
+  // Associated models
+  attachments            Attachment[]
+  statusHistory          StatusHistory[]
+  etaHistory             ETAHistory[]
+  comments               Comment[]
+  workOrders             WorkOrder[]
+  feedbacks              Feedback[]
+}
+
+model WorkOrder {
+  id                 String          @id @default(cuid())
+  complaintId        String
+  complaint          Complaint       @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  technicianId       String
+  technician         User            @relation("TechnicianWorkOrders", fields: [technicianId], references: [id])
+  assignedByWardenId String
+  assignedByWarden   User            @relation("WardenWorkOrders", fields: [assignedByWardenId], references: [id])
+  
+  cycleNumber        Int             @default(1)
+  status             String          @default("PENDING") // "PENDING" | "ACCEPTED" | "IN_PROGRESS" | "COMPLETED" | "CANCELLED"
+  instructions       String?
+  scheduledFor       DateTime?
+  completedAt        DateTime?
+  resolutionSummary  String?
+  isBlocked          Boolean         @default(false)
+  blockerReason      String?
+  requestedETA       DateTime?
+  requestedETAReason String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  attachments        Attachment[]
+}
+
+
+model Attachment {
+  id           String         @id @default(cuid())
+  complaintId  String?
+  complaint    Complaint?     @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  workOrderId  String?
+  workOrder    WorkOrder?     @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+  uploaderId   String
+  uploader     User           @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  
+  fileName     String
+  originalName String
+  mimeType     String
+  fileSize     Int
+  filePath     String
+  fileType     String         // "IMAGE" | "VIDEO"
+  createdAt    DateTime       @default(now())
+}
+
+model StatusHistory {
+  id             String          @id @default(cuid())
+  complaintId    String
+  complaint      Complaint       @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  changedById    String
+  changedBy      User            @relation(fields: [changedById], references: [id])
+  previousStatus String
+  newStatus      String
+  remarks        String?
+  createdAt      DateTime        @default(now())
+}
+
+model ETAHistory {
+  id          String    @id @default(cuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  changedById String
+  changedBy   User      @relation(fields: [changedById], references: [id])
+  previousETA DateTime?
+  newETA      DateTime
+  reason      String?
+  createdAt   DateTime  @default(now())
+}
+
+model Comment {
+  id          String    @id @default(cuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  authorId    String
+  author      User      @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  content     String
+  isInternal  Boolean   @default(false) // If true, visible to Wardens & Technicians only
+  createdAt   DateTime  @default(now())
+}
+
+model Notification {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title       String
+  message     String
+  type        String    @default("SYSTEM") // "STATUS_CHANGE" | "ASSIGNMENT" | "REMINDER" | "SYSTEM" | "FEEDBACK_REQUEST" | "OVERDUE"
+  link        String?
+  complaintId String?
+  dedupKey    String?   @unique
+  isRead      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+}
+
+model Feedback {
+  id                   String    @id @default(cuid())
+  complaintId          String?
+  complaint            Complaint? @relation(fields: [complaintId], references: [id], onDelete: Cascade)
+  studentId            String
+  student              User      @relation("StudentFeedbacks", fields: [studentId], references: [id], onDelete: Cascade)
+  feedbackType         String    @default("COMPLAINT") // "COMPLAINT" | "GENERAL"
+  category             String?   // "MAINTENANCE_SERVICE" | "HOSTEL_MANAGEMENT" | "WEBSITE_EXPERIENCE" | "OTHER"
+  hostelId             String?
+  hostel               Hostel?   @relation(fields: [hostelId], references: [id], onDelete: Cascade)
+  rating               Int       // 1 to 5 (Overall satisfaction)
+  qualityScore         Int?      // 1 to 5 (Quality of repair)
+  timelinessScore      Int?      // 1 to 5 (Timeliness)
+  professionalismScore Int?      // 1 to 5 (Staff professionalism)
+  cleanlinessScore     Int?      // 1 to 5
+  comments             String?
+  cycleNumber          Int       @default(1)
+
+  status               String    @default("PENDING") // "PENDING" | "REVIEWED"
+  authorityResponse    String?
+  authorityRespondedAt DateTime?
+  authorityResponderId String?
+  authorityResponder   User?     @relation("AuthorityFeedbackResponses", fields: [authorityResponderId], references: [id], onDelete: SetNull)
+
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @default(now()) @updatedAt
+
+  @@unique([complaintId, cycleNumber])
+}
+
+model ManagementRoster {
+  id                 String    @id @default(cuid())
+  staffName          String
+  designation        String    // e.g. "Hostel Warden", "Assistant Warden", "Caretaker", "Maintenance Supervisor"
+  department         String    // e.g. "Hostel Administration", "Estate & Maintenance", "Electrical Maintenance"
+  hostelId           String
+  hostel             Hostel    @relation(fields: [hostelId], references: [id], onDelete: Cascade)
+  floorCoverage      String?   // e.g. "All Floors", "Ground & 1st Floor"
+  officialEmail      String?
+  officialPhone      String?
+  dutyDays           String    // e.g. "Mon - Fri", "Mon - Sat", "All Days"
+  dutyStartTime      String    // e.g. "09:00"
+  dutyEndTime        String    // e.g. "17:00"
+  availabilityStatus String    @default("ON_DUTY") // "ON_DUTY" | "OFF_DUTY" | "ON_LEAVE" | "EMERGENCY_ONLY"
+  effectiveStartDate DateTime?
+  effectiveEndDate   DateTime?
+  isActive           Boolean   @default(true)
+  
+  createdById        String
+  createdBy          User      @relation("RosterCreatedBy", fields: [createdById], references: [id])
+  updatedById        String?
+  updatedBy          User?     @relation("RosterUpdatedBy", fields: [updatedById], references: [id])
+
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
+
+model Announcement {
+  id        String    @id @default(cuid())
+  title     String
+  content   String
+  category  String    @default("MAINTENANCE") // "MAINTENANCE" | "WATER_SUPPLY" | "ELECTRICITY" | "INTERNET" | "GENERAL"
+  hostelId  String?   // null means campus-wide / all hostels
+  hostel    Hostel?   @relation(fields: [hostelId], references: [id], onDelete: Cascade)
+  authorId  String
+  author    User      @relation("AuthorAnnouncements", fields: [authorId], references: [id], onDelete: Cascade)
+  startDate DateTime  @default(now())
+  endDate   DateTime?
+  isActive  Boolean   @default(true)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action     String   // e.g. "USER_REGISTER", "COMPLAINT_SUBMIT", "STATUS_CHANGE"
+  entityType String   // "User", "Complaint", "Attachment", etc.
+  entityId   String
+  details    String?  // JSON stringified details
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+}

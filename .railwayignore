@@ -1,0 +1,29 @@
+# Environment secrets
+.env
+.env.*
+
+# Local dependencies and build output
+node_modules/
+.next/
+.turbo/
+
+# Backups - must remain local
+backups/
+
+# Deployment and version-control metadata
+.vercel/
+.git/
+
+# Local editor and operating-system files
+.DS_Store
+.vscode/
+.idea/
+
+# Logs and test artifacts
+*.log
+coverage/
+.nyc_output/
+
+# Temporary files
+*.tmp
+*.swp

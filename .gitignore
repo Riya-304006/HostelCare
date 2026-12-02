@@ -1,0 +1,11 @@
+.vercel
+node_modules/
+.next/
+.env*
+!.env.example
+backups/
+migration/
+private_uploads/
+prisma/*.db
+prisma/*.db-*
+*.log

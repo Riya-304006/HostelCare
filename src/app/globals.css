@@ -1,0 +1,555 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-heading: 'Space Grotesk', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+
+  /* LIGHT MODE (Charcoal × Burnt Orange) */
+  --bg-main: #FFF7F0;
+  --bg-sidebar: #262626;
+  --bg-card: #FFFFFF;
+  --bg-secondary: #FFF1E6;
+  --bg-elevated: #FFFFFF;
+
+  --text-primary: #262626;
+  --text-secondary: #666666;
+  --text-muted: #888888;
+
+  --primary-accent: #EA580C;
+  --primary-btn: #EA580C;
+  --primary-btn-text: #FFFFFF;
+
+  --secondary-accent: #FDBA74;
+  --warm-highlight: #FFF1E6;
+
+  --border-color: #E7DDD5;
+  --border-subtle: #F0E8E1;
+
+  --nav-selected-bg: #FFEDD5;
+  --nav-selected-text: #9A3412;
+
+  --input-bg: #FFFFFF;
+  --card-hover: rgba(234, 88, 12, 0.05);
+  --shadow-sm: 0 1px 3px rgba(38, 38, 38, 0.05);
+  --shadow-md: 0 4px 14px rgba(38, 38, 38, 0.08);
+}
+
+.dark {
+  /* DARK MODE (Charcoal × Burnt Orange) */
+  --bg-main: #171717;
+  --bg-sidebar: #101010;
+  --bg-card: #262626;
+  --bg-secondary: #1F1F1F;
+  --bg-elevated: #2A2A2A;
+
+  --text-primary: #FAFAFA;
+  --text-secondary: #B3B3B3;
+  --text-muted: #737373;
+
+  --primary-accent: #F97316;
+  --primary-btn: #F97316;
+  --primary-btn-text: #171717;
+
+  --secondary-accent: #FDBA74;
+  --warm-highlight: #FFF1E6;
+
+  --border-color: #404040;
+  --border-subtle: #333333;
+
+  --nav-selected-bg: #42210F;
+  --nav-selected-text: #FDBA74;
+
+  --input-bg: #1F1F1F;
+  --card-hover: rgba(249, 115, 22, 0.08);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.5);
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-heading);
+}
+
+/* Custom accessible focus indicator in burnt orange */
+*:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px var(--bg-main), 0 0 0 4px var(--primary-accent) !important;
+}
+
+/* Global scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-main);
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--border-color);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--primary-accent);
+}
+
+/* Form inputs & textareas */
+input, select, textarea {
+  color: var(--text-primary);
+  background-color: var(--input-bg);
+  border-color: var(--border-color);
+  font-family: var(--font-body);
+}
+
+input::placeholder, textarea::placeholder {
+  color: var(--text-muted);
+}
+
+.dark input, .dark select, .dark textarea {
+  color: #FAFAFA !important;
+  background-color: #1F1F1F !important;
+  border-color: #404040 !important;
+}
+
+.dark input::placeholder, .dark textarea::placeholder {
+  color: #737373 !important;
+}
+
+.dark select option {
+  background-color: #262626;
+  color: #FAFAFA;
+}
+
+/* Buttons */
+.btn-primary {
+  background-color: var(--primary-btn);
+  color: var(--primary-btn-text);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  border-radius: 10px;
+  transition: all 0.15s ease;
+}
+
+.btn-primary:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+
+/* ==========================================================================
+   PREMIUM MOTION & ANIMATION DESIGN (Charcoal × Burnt Orange)
+   ========================================================================== */
+
+/* Keyframe Animations */
+@keyframes meshFloat1 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(60px, -40px, 0) scale(1.1);
+  }
+  100% {
+    transform: translate3d(-40px, 50px, 0) scale(0.95);
+  }
+}
+
+@keyframes meshFloat2 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-70px, 50px, 0) scale(1.15);
+  }
+  100% {
+    transform: translate3d(50px, -30px, 0) scale(0.9);
+  }
+}
+
+@keyframes meshFloat3 {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(40px, 60px, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-50px, -40px, 0) scale(0.92);
+  }
+}
+
+@keyframes particleDrift {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.8);
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.6;
+  }
+  85% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-120px) translateX(25px) scale(1.2);
+    opacity: 0;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes pulseSubtle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.75;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes radarPing {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+  70%, 100% {
+    transform: scale(2.2);
+    opacity: 0;
+  }
+}
+
+@keyframes logoPulse {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+
+@keyframes dropdownEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Utility Animation Classes */
+.animate-mesh-1 {
+  animation: meshFloat1 28s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-mesh-2 {
+  animation: meshFloat2 34s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-mesh-3 {
+  animation: meshFloat3 30s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-float-slow {
+  animation: floatSlow 4s ease-in-out infinite;
+}
+
+.animate-pulse-subtle {
+  animation: pulseSubtle 3s ease-in-out infinite;
+}
+
+.animate-radar {
+  animation: radarPing 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.animate-logo-pulse {
+  animation: logoPulse 4s ease-in-out infinite;
+}
+
+.animate-dropdown-enter {
+  animation: dropdownEnter 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Animation Delays for Staggered Entrances */
+.stagger-1 { animation-delay: 60ms; }
+.stagger-2 { animation-delay: 120ms; }
+.stagger-3 { animation-delay: 180ms; }
+.stagger-4 { animation-delay: 240ms; }
+.stagger-5 { animation-delay: 300ms; }
+
+/* Interactive Hover Enhancements for Buttons & Cards */
+.interactive-card {
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.interactive-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px -4px rgba(249, 115, 22, 0.08);
+}
+
+.dark .interactive-card:hover {
+  box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+}
+
+.interactive-btn {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.interactive-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 6px 16px -2px rgba(249, 115, 22, 0.25);
+}
+
+.interactive-btn:active {
+  transform: translateY(0);
+}
+
+/* ==========================================================================
+   ADVANCED ROTATING NEON BORDER HOVER ANIMATION (Charcoal × Burnt Orange)
+   ========================================================================== */
+
+@keyframes rotateNeonBorder {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.neon-border-card {
+  position: relative;
+  border-radius: 1rem; /* 16px */
+  overflow: hidden;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  isolation: isolate;
+  z-index: 0;
+}
+
+/* Light mode rotating neon streak */
+.neon-border-card::before {
+  content: "";
+  position: absolute;
+  top: -100%;
+  left: -100%;
+  width: 300%;
+  height: 300%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 200deg,
+    rgba(253, 186, 116, 0.25) 240deg,
+    #FDBA74 275deg,
+    #EA580C 315deg,
+    #FFFFFF 345deg,
+    #EA580C 355deg,
+    transparent 360deg
+  );
+  animation: rotateNeonBorder 2.8s linear infinite;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Dark mode rotating neon streak */
+.dark .neon-border-card::before {
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 200deg,
+    rgba(253, 186, 116, 0.2) 240deg,
+    #FDBA74 275deg,
+    #F97316 315deg,
+    #FFF7ED 345deg,
+    #F97316 355deg,
+    transparent 360deg
+  );
+}
+
+/* Hover State: Reveal neon streak with smooth ambient glow */
+.neon-border-card:hover::before {
+  opacity: 1;
+}
+
+.neon-border-card:hover {
+  border-color: transparent;
+  box-shadow: 0 0 20px -2px rgba(234, 88, 12, 0.4), 0 8px 24px -4px rgba(38, 38, 38, 0.1);
+  transform: translateY(-2px);
+}
+
+.dark .neon-border-card:hover {
+  border-color: transparent;
+  box-shadow: 0 0 26px -2px rgba(249, 115, 22, 0.55), 0 8px 28px -4px rgba(0, 0, 0, 0.6);
+}
+
+/* Inner card mask: keeps interior solid & stationary so ONLY 2px border reveals the streak */
+.neon-border-card::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border-radius: calc(1rem - 2px);
+  background-color: var(--bg-card);
+  z-index: 1;
+  pointer-events: none;
+  transition: background-color 0.2s ease;
+}
+
+.dark .neon-border-card::after {
+  background-color: #262626;
+}
+
+/* All children inside card remain 100% stationary, fully interactive */
+.neon-border-card > * {
+  position: relative;
+  z-index: 2;
+}
+
+/* Variant for rounded-xl (12px) */
+.neon-border-card-xl {
+  border-radius: 0.75rem;
+}
+.neon-border-card-xl::after {
+  border-radius: calc(0.75rem - 2px);
+}
+
+/* ==========================================================================
+   ADVANCED ANIMATED BACKGROUND EFFECTS (Grid, Light Sweeps & Waves)
+   ========================================================================== */
+
+/* Subtle Modern Tech Grid */
+.bg-tech-grid {
+  background-image: 
+    linear-gradient(to right, rgba(234, 88, 12, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(234, 88, 12, 0.05) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.dark .bg-tech-grid {
+  background-image: 
+    linear-gradient(to right, rgba(249, 115, 22, 0.065) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(249, 115, 22, 0.065) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+/* Moving Light Sweep across the Tech Grid */
+@keyframes gridLightSweep {
+  0% {
+    transform: translate3d(-35%, -25%, 0) rotate(18deg) scale(0.9);
+    opacity: 0.25;
+  }
+  50% {
+    transform: translate3d(25%, 35%, 0) rotate(28deg) scale(1.15);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(-15%, 50%, 0) rotate(18deg) scale(0.95);
+    opacity: 0.3;
+  }
+}
+
+.animate-grid-sweep {
+  animation: gridLightSweep 16s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+/* Ambient Flowing Light Waves */
+@keyframes waveFlow1 {
+  0% {
+    transform: translate3d(-8%, 0, 0) scaleY(1);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate3d(12%, -18px, 0) scaleY(1.25);
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(-4%, 12px, 0) scaleY(0.9);
+    opacity: 0.35;
+  }
+}
+
+.animate-wave-flow {
+  animation: waveFlow1 20s ease-in-out infinite alternate;
+  will-change: transform, opacity;
+}
+
+/* Breathing Gradient Orbs */
+@keyframes orbBreathe {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.12);
+    opacity: 1;
+  }
+}
+
+.animate-orb-breathe {
+  animation: orbBreathe 12s ease-in-out infinite;
+}
+
+/* Respect Prefers-Reduced-Motion */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .neon-border-card::before {
+    animation: none !important;
+    display: none !important;
+  }
+
+  .neon-border-card:hover {
+    border-color: var(--primary-accent) !important;
+    box-shadow: 0 0 10px rgba(249, 115, 22, 0.35) !important;
+  }
+}
